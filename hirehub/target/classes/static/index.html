@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HireHub — Professional Job Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ── NAVBAR ──────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-brand">Hire<span>Hub</span></div>
+  <div class="nav-links">
+    <button class="nav-btn" onclick="showPage('home')">Home</button>
+    <button class="nav-btn" onclick="showPage('jobs')">Browse Jobs</button>
+    <button class="nav-btn hidden" id="navDashboard" onclick="goToDashboard()">Dashboard</button>
+    <button class="nav-btn hidden" id="navProfile"   onclick="goToProfile()">My Profile</button>
+    <button class="nav-btn" id="loginNavBtn"         onclick="showPage('login')">Login</button>
+    <button class="nav-btn cta" id="registerNavBtn"  onclick="showPage('register')">Register</button>
+    <button class="nav-btn danger hidden" id="logoutBtn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- ── TOAST ───────────────────────────────────────────── -->
+<div id="toast" class="toast"></div>
+
+<!-- ══════════════════════════════════════════════════════
+     HOME
+════════════════════════════════════════════════════════ -->
+<section id="page-home" class="page active">
+  <div class="hero-banner">
+    <div class="hero">
+      <div class="hero-badge">✦ Your next career opportunity awaits</div>
+      <h1 class="hero-title">Find Work<br><em>That Matters</em></h1>
+      <p class="hero-sub">Connect with leading employers. Apply with confidence. Advance your career.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="showPage('jobs')">Browse Openings &rarr;</button>
+        <button class="btn-ghost"   onclick="showPage('register')">Post a Job</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span id="statJobs">0</span><label>Open Positions</label></div>
+        <div class="stat"><span id="statEmps">0</span><label>Companies</label></div>
+        <div class="stat"><span id="statUsers">0</span><label>Job Seekers</label></div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-features">
+    <div class="feat-item">
+      <div class="feat-icon">🏢</div>
+      <div><div class="feat-title">Verified Employers</div><div class="feat-desc">All companies are verified and actively hiring.</div></div>
+    </div>
+    <div class="feat-item">
+      <div class="feat-icon">📄</div>
+      <div><div class="feat-title">Easy Applications</div><div class="feat-desc">Upload your resume and apply in minutes.</div></div>
+    </div>
+    <div class="feat-item">
+      <div class="feat-icon">🗓</div>
+      <div><div class="feat-title">Interview Scheduling</div><div class="feat-desc">Employers schedule interviews directly on the platform.</div></div>
+    </div>
+    <div class="feat-item">
+      <div class="feat-icon">📊</div>
+      <div><div class="feat-title">Application Tracking</div><div class="feat-desc">Track every application and interview in real time.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     BROWSE JOBS
+════════════════════════════════════════════════════════ -->
+<section id="page-jobs" class="page">
+  <div class="page-header">
+    <h2>Open Positions</h2>
+    <p>Find the role that fits your skills</p>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="jobSearch" placeholder="Search by title, company or location…" oninput="filterJobs()"/>
+  </div>
+  <div id="jobsList" class="jobs-grid"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     LOGIN
+════════════════════════════════════════════════════════ -->
+<section id="page-login" class="page">
+  <div class="form-card">
+    <div class="form-card-header"><h2>Welcome Back</h2><p>Sign in to your account</p></div>
+    <div class="tab-group">
+      <button class="tab active" id="loginTabUser" onclick="switchLoginTab('user')">Job Seeker</button>
+      <button class="tab"        id="loginTabEmp"  onclick="switchLoginTab('emp')">Employer</button>
+    </div>
+    <div id="loginFormUser">
+      <div class="field"><label>Email</label><input type="email" id="ulEmail" placeholder="you@example.com" autocomplete="off"/></div>
+      <div class="field"><label>Password</label><input type="password" id="ulPass" placeholder="••••••••" autocomplete="new-password"/></div>
+      <button class="btn-primary full" onclick="loginUser()">Sign In</button>
+      <p class="form-footer">No account? <a onclick="showPage('register')">Register here</a></p>
+    </div>
+    <div id="loginFormEmp" style="display:none">
+      <div class="field"><label>Email</label><input type="email" id="elEmail" placeholder="hr@company.com" autocomplete="off"/></div>
+      <div class="field"><label>Password</label><input type="password" id="elPass" placeholder="••••••••" autocomplete="new-password"/></div>
+      <button class="btn-primary full" onclick="loginEmployer()">Sign In as Employer</button>
+      <p class="form-footer">No account? <a onclick="showPage('register')">Register here</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     REGISTER
+════════════════════════════════════════════════════════ -->
+<section id="page-register" class="page">
+  <div class="form-card wide">
+    <div class="form-card-header"><h2>Create Account</h2><p>Join HireHub today</p></div>
+    <div class="tab-group">
+      <button class="tab active" id="regTabUser" onclick="switchRegTab('user')">Job Seeker</button>
+      <button class="tab"        id="regTabEmp"  onclick="switchRegTab('emp')">Employer</button>
+    </div>
+    <div id="regFormUser">
+      <div class="field-row">
+        <div class="field"><label>Full Name</label><input type="text" id="ruName" placeholder="Arjun Raj"/></div>
+        <div class="field"><label>Email</label><input type="email" id="ruEmail" placeholder="arjun@example.com"/></div>
+      </div>
+      <div class="field"><label>Password</label><input type="password" id="ruPass" placeholder="••••••••"/></div>
+      <button class="btn-primary full" onclick="registerUser()">Create Account</button>
+      <p class="form-footer">Already have an account? <a onclick="showPage('login')">Sign in</a></p>
+    </div>
+    <div id="regFormEmp" style="display:none">
+      <div class="field-row">
+        <div class="field"><label>Full Name</label><input type="text" id="reName" placeholder="Ravi Kumar"/></div>
+        <div class="field"><label>Email</label><input type="email" id="reEmail" placeholder="hr@company.com"/></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Phone</label><input type="tel" id="rePhone" placeholder="9876543210"/></div>
+        <div class="field"><label>Designation</label><input type="text" id="reDesig" placeholder="HR Manager"/></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Company Name</label><input type="text" id="reCompany" placeholder="TCS"/></div>
+        <div class="field"><label>Company Website</label><input type="url" id="reWebsite" placeholder="https://company.com"/></div>
+      </div>
+      <div class="field"><label>Password</label><input type="password" id="rePass" placeholder="••••••••"/></div>
+      <button class="btn-primary full" onclick="registerEmployer()">Register as Employer</button>
+      <p class="form-footer">Already have an account? <a onclick="showPage('login')">Sign in</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     USER DASHBOARD
+════════════════════════════════════════════════════════ -->
+<section id="page-user-dashboard" class="page">
+  <div class="dashboard-header">
+    <div>
+      <h2>Welcome, <span id="udName"></span> 👋</h2>
+      <p>Browse and apply for jobs below</p>
+    </div>
+    <div class="dash-actions">
+      <button class="btn-outline" onclick="showPage('user-profile')">My Profile</button>
+      <button class="btn-outline" onclick="showPage('my-applications')">My Applications</button>
+    </div>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="udJobSearch" placeholder="Search jobs…" oninput="filterDashboardJobs()"/>
+  </div>
+  <div id="udJobsList" class="jobs-grid"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     USER PROFILE (Own Profile — Job Seeker view)
+════════════════════════════════════════════════════════ -->
+<section id="page-user-profile" class="page">
+  <div class="profile-hero">
+    <div class="profile-avatar user-av" id="upAvatar">U</div>
+    <div class="profile-info">
+      <h2 id="upName"></h2>
+      <p id="upEmail" class="muted"></p>
+      <span class="role-badge user-badge">Job Seeker</span>
+    </div>
+    <div class="profile-actions">
+      <button class="btn-outline" onclick="showPage('change-password')">Change Password</button>
+      <button class="btn-primary" onclick="showPage('user-dashboard')">Dashboard</button>
+    </div>
+  </div>
+  <h3 class="section-title">My Applications</h3>
+  <div id="upApplications"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MY APPLICATIONS
+════════════════════════════════════════════════════════ -->
+<section id="page-my-applications" class="page">
+  <div class="page-header">
+    <h2>My Applications</h2>
+    <p>Track your application status and interview details</p>
+  </div>
+  <button class="btn-ghost back-btn" onclick="showPage('user-dashboard')">← Back</button>
+  <div id="myAppsList"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     APPLY FOR JOB
+════════════════════════════════════════════════════════ -->
+<section id="page-apply" class="page">
+  <div class="form-card">
+    <div class="form-card-header">
+      <h2>Apply for Job</h2>
+      <p id="applyJobTitle" class="highlight-text"></p>
+    </div>
+    <div class="field">
+      <label>Your Qualification</label>
+      <select id="applyQual"><option value="">Select qualification…</option></select>
+    </div>
+    <div class="field">
+      <label>Years of Experience</label>
+      <input type="number" id="applyExp" placeholder="e.g. 3" min="0"/>
+    </div>
+    <div class="field">
+      <label>Upload Resume <span class="field-hint">(PDF, DOC, DOCX — max 5 MB)</span></label>
+      <div class="resume-upload-wrap" id="resumeDropZone">
+        <input type="file" id="applyResume" accept=".pdf,.doc,.docx" onchange="handleResumeSelect(event)"/>
+        <div class="resume-upload-ui" onclick="document.getElementById('applyResume').click()">
+          <div class="upload-icon">📄</div>
+          <div class="upload-label" id="resumeUploadLabel">Click to upload or drag & drop</div>
+          <div class="upload-hint">PDF, DOC or DOCX</div>
+        </div>
+      </div>
+      <div id="resumePreviewBar" class="resume-preview-bar hidden">
+        <span class="resume-file-icon">📎</span>
+        <span id="resumeFileName"></span>
+        <button class="btn-icon-remove" onclick="clearResume()" title="Remove">✕</button>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-ghost" onclick="showPage('user-dashboard')">Cancel</button>
+      <button class="btn-primary" onclick="submitApplication()">Submit Application</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     EMPLOYER DASHBOARD
+════════════════════════════════════════════════════════ -->
+<section id="page-employer-dashboard" class="page">
+  <div class="dashboard-header">
+    <div>
+      <h2>Employer Dashboard</h2>
+      <p id="edCompany" class="muted"></p>
+    </div>
+    <div class="dash-actions">
+      <button class="btn-ghost"    onclick="showPage('employer-profile')">My Profile</button>
+      <button class="btn-primary"  onclick="showPage('post-job')">+ Post Job</button>
+    </div>
+  </div>
+  <h3 class="section-title">Your Posted Jobs</h3>
+  <div id="edJobsList" class="jobs-grid"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     EMPLOYER PROFILE (Own Profile)
+════════════════════════════════════════════════════════ -->
+<section id="page-employer-profile" class="page">
+  <div class="profile-hero">
+    <div class="profile-avatar emp-av" id="epAvatar">E</div>
+    <div class="profile-info">
+      <h2 id="epName"></h2>
+      <p id="epDesig" class="muted"></p>
+      <span class="role-badge employer-badge">Employer</span>
+    </div>
+    <div class="profile-actions">
+      <button class="btn-outline" onclick="showPage('change-password')">Change Password</button>
+      <button class="btn-primary" onclick="showPage('employer-dashboard')">Dashboard</button>
+    </div>
+  </div>
+  <div class="profile-cards">
+    <div class="info-card"><div class="info-label">Company</div><div class="info-value" id="epCompany"></div></div>
+    <div class="info-card"><div class="info-label">Email</div><div class="info-value" id="epEmail"></div></div>
+    <div class="info-card"><div class="info-label">Phone</div><div class="info-value" id="epPhone"></div></div>
+    <div class="info-card"><div class="info-label">Website</div><div class="info-value" id="epWebsite"></div></div>
+  </div>
+  <h3 class="section-title">Posted Jobs</h3>
+  <div id="epJobsList" class="jobs-grid"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     POST JOB
+════════════════════════════════════════════════════════ -->
+<section id="page-post-job" class="page">
+  <div class="form-card wide">
+    <div class="form-card-header"><h2>Post a New Job</h2><p>Fill in the details below</p></div>
+    <div class="field-row">
+      <div class="field"><label>Job Title</label><input type="text" id="pjTitle" placeholder="Java Developer"/></div>
+      <div class="field"><label>Location</label><input type="text" id="pjLocation" placeholder="Chennai"/></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Salary (₹ per annum)</label><input type="number" id="pjSalary" placeholder="800000"/></div>
+      <div class="field"><label>Min. Experience (years)</label><input type="number" id="pjExp" placeholder="2" min="0"/></div>
+    </div>
+    <div class="field">
+      <label>Minimum Qualification</label>
+      <select id="pjQual"><option value="">Select qualification…</option></select>
+    </div>
+    <div class="btn-row">
+      <button class="btn-ghost"   onclick="showPage('employer-dashboard')">Cancel</button>
+      <button class="btn-primary" onclick="postJob()">Post Job</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW APPLICANTS (Employer sees list of applicants)
+════════════════════════════════════════════════════════ -->
+<section id="page-applicants" class="page">
+  <div class="page-header">
+    <h2>Applicants</h2>
+    <p id="applicantsJobTitle" class="muted"></p>
+  </div>
+  <div class="applicants-toolbar">
+    <button class="btn-ghost back-btn" onclick="showPage('employer-dashboard')">← Back to Dashboard</button>
+    <button class="btn-export" onclick="exportApplicantsExcel()">⬇ Export to Excel</button>
+  </div>
+  <div id="applicantsList"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW USER PROFILE (Employer views an applicant's profile)
+     Also: user views employer/company profile from job card
+════════════════════════════════════════════════════════ -->
+<section id="page-view-profile" class="page">
+  <!-- Dynamic content injected by JS -->
+  <div id="viewProfileContent"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     INTERVIEW MODAL
+════════════════════════════════════════════════════════ -->
+<div id="interviewModal" class="modal-overlay" style="display:none">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Schedule Interview</h3>
+      <p id="modalApplicantName" class="muted"></p>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Interview Date</label><input type="date" id="iDate"/></div>
+      <div class="field"><label>Interview Time</label><input type="time" id="iTime"/></div>
+    </div>
+    <div class="field">
+      <label>Mode</label>
+      <select id="iMode">
+        <option value="">Select mode…</option>
+        <option value="Online">Online (Video Call)</option>
+        <option value="In-Person">In-Person</option>
+        <option value="Phone">Phone Call</option>
+      </select>
+    </div>
+    <div class="field"><label>Venue / Meeting Link</label><input type="text" id="iVenue" placeholder="https://meet.google.com/... or office address"/></div>
+    <div class="field"><label>Notes (optional)</label><input type="text" id="iNotes" placeholder="Bring your resume…"/></div>
+    <div class="btn-row">
+      <button class="btn-ghost"   onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitInterview()">Confirm & Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     CHANGE PASSWORD
+════════════════════════════════════════════════════════ -->
+<section id="page-change-password" class="page">
+  <div class="form-card">
+    <div class="form-card-header"><h2>Change Password</h2><p>Set a new password</p></div>
+    <div class="field"><label>New Password</label><input type="password" id="newPass" placeholder="Enter new password"/></div>
+    <div class="field"><label>Confirm Password</label><input type="password" id="confirmPass" placeholder="Repeat new password"/></div>
+    <div class="btn-row">
+      <button class="btn-ghost"   onclick="goToDashboard()">Cancel</button>
+      <button class="btn-primary" onclick="changePassword()">Update Password</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     RESUME VIEWER MODAL
+════════════════════════════════════════════════════════ -->
+<div id="resumeModal" class="modal-overlay" style="display:none">
+  <div class="modal-card modal-resume">
+    <div class="modal-header">
+      <div>
+        <h3>Resume</h3>
+        <p id="resumeModalApplicantName" class="muted"></p>
+      </div>
+      <button class="btn-icon-close" onclick="closeResumeModal()">✕</button>
+    </div>
+    <div id="resumeViewerBody" class="resume-viewer-body">
+      <!-- Content injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     UPDATE INTERVIEW MODAL (employer edits existing interview)
+════════════════════════════════════════════════════════ -->
+<div id="updateInterviewModal" class="modal-overlay" style="display:none">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Update Interview Details</h3>
+      <p id="updateModalApplicantName" class="muted"></p>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Interview Date</label><input type="date" id="uiDate"/></div>
+      <div class="field"><label>Interview Time</label><input type="time" id="uiTime"/></div>
+    </div>
+    <div class="field">
+      <label>Mode</label>
+      <select id="uiMode">
+        <option value="">Select mode&hellip;</option>
+        <option value="Online">Online (Video Call)</option>
+        <option value="In-Person">In-Person</option>
+        <option value="Phone">Phone Call</option>
+      </select>
+    </div>
+    <div class="field"><label>Venue / Meeting Link</label><input type="text" id="uiVenue" placeholder="https://meet.google.com/... or office address"/></div>
+    <div class="field"><label>Notes (optional)</label><input type="text" id="uiNotes" placeholder="Bring your resume&hellip;"/></div>
+    <div class="btn-row">
+      <button class="btn-ghost"   onclick="closeUpdateModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitUpdateInterview()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
